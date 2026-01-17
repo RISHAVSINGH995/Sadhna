@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Sadhana Ultra Royal</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Great+Vibes&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ROYAL VARIABLES --- */
+        :root {
+            --gold-main: #D4AF37; 
+            --gold-shine: #FFF8C7;
+            --gold-dim: #8a6d1c;
+            --bg-solid: #000000;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+        body {
+            font-family: 'Cinzel', serif;
+            background-color: var(--bg-solid);
+            background-image: radial-gradient(circle at center, #111111 0%, #000000 90%);
+            color: var(--gold-main);
+            height: 100vh; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        /* Texture */
+        .grain {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 1;
+        }
+
+        .watermark {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            font-size: 0.65rem; color: var(--gold-dim); opacity: 0.4;
+            font-family: 'Lato', sans-serif; letter-spacing: 3px; z-index: 100;
+        }
+
+        /* --- SCREENS --- */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 20px; z-index: 10;
+            background: var(--bg-solid);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        #screen-home { justify-content: center; }
+        #screen-jaap { justify-content: flex-start; padding-top: 60px; }
+        .hidden { opacity: 0; pointer-events: none; transform: scale(1.05); z-index: -1; }
+
+        /* --- HOME UI --- */
+        h1 {
+            font-size: 3.5rem; 
+            background: linear-gradient(to bottom, var(--gold-shine), var(--gold-main));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 40px; letter-spacing: 2px; filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.4));
+        }
+
+        .input-group {
+            position: relative; width: 90%; max-width: 360px; margin-bottom: 35px;
+            border-bottom: 2px solid var(--gold-dim);
+        }
+        input {
+            width: 100%; padding: 15px; background: transparent; border: none;
+            color: #fff; font-family: 'Cinzel', serif; font-size: 1.4rem;
+            text-align: center; outline: none;
+        }
+        input::placeholder { color: #666; font-size: 1.1rem; }
+
+        .radio-scroll {
+            display: flex; gap: 15px; margin-bottom: 40px; width: 100%; justify-content: center; flex-wrap: wrap;
+        }
+        .radio-btn {
+            min-width: 55px; height: 55px; border-radius: 50%; padding: 0 10px;
+            border: 1px solid #333; color: #555;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Lato', sans-serif; font-weight: bold; font-size: 1rem;
+            cursor: pointer; transition: 0.3s;
+        }
+        .radio-btn.custom-btn { border-radius: 30px; padding: 0 25px; }
+        
+        input[type="radio"] { display: none; }
+        input[type="radio"]:checked + .radio-btn {
+            border-color: var(--gold-main); color: var(--gold-shine);
+            background: rgba(212, 175, 55, 0.15); box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+            transform: scale(1.1);
+        }
+
+        #custom-input-div { display: none; opacity: 0; transition: opacity 0.3s; }
+        #custom-input-div.show { display: block; opacity: 1; }
+
+        .btn-start {
+            margin-top: 10px;
+            padding: 20px 70px; font-size: 1.3rem; letter-spacing: 3px; font-weight: bold;
+            color: #000; background: linear-gradient(45deg, var(--gold-dim), var(--gold-main), var(--gold-shine));
+            border: none; border-radius: 40px; cursor: pointer;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3); transition: transform 0.1s;
+        }
+        .btn-start:active { transform: scale(0.95); }
+
+        /* --- JAAP UI --- */
+        .top-controls { position: absolute; top: 30px; left: 20px; z-index: 50; }
+        .icon-btn {
+            width: 45px; height: 45px; border: 1px solid rgba(255,255,255,0.1); border-radius: 50%;
+            background: rgba(0,0,0,0.5); color: #888; font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);
+        }
+
+        .counter-wrapper {
+            margin-top: 40px; position: relative; width: 140px; height: 140px;
+            display: flex; align-items: center; justify-content: center; pointer-events: none;
+        }
+        .counter-ring {
+            position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            transition: transform 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .pulse { transform: scale(1.1); border-color: var(--gold-main); box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+
+        .count-val {
+            font-size: 3.5rem; font-weight: 700; color: var(--gold-main);
+            text-shadow: 0 5px 15px rgba(0,0,0,0.8); z-index: 2;
+        }
+        .target-label {
+            margin-top: 15px; font-family: 'Lato', sans-serif; font-size: 0.9rem;
+            color: #555; letter-spacing: 2px; text-transform: uppercase;
+        }
+
+        .completion-area {
+            position: absolute; bottom: 10%; width: 100%; 
+            display: flex; flex-direction: column; align-items: center; gap: 20px;
+            opacity: 0; pointer-events: none; transition: 0.5s; z-index: 60;
+        }
+        .completed-text {
+            color: var(--gold-main); font-size: 1.5rem; letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+        }
+        
+        .btn-cert {
+            padding: 15px 35px; background: rgba(212, 175, 55, 0.15); 
+            border: 1px solid var(--gold-main); color: var(--gold-shine);
+            font-family: 'Cinzel', serif; letter-spacing: 1px; cursor: pointer;
+            backdrop-filter: blur(5px); border-radius: 8px; animation: glowPulse 2s infinite; font-size: 1.1rem;
+        }
+        .btn-home {
+            padding: 10px 25px; background: transparent; 
+            border: none; color: #666; font-family: 'Lato', sans-serif; letter-spacing: 2px;
+            cursor: pointer; text-decoration: underline;
+        }
+        @keyframes glowPulse { 0% { box-shadow: 0 0 5px var(--gold-dim); } 50% { box-shadow: 0 0 20px var(--gold-dim); } 100% { box-shadow: 0 0 5px var(--gold-dim); } }
+
+        /* --- SIDEBAR --- */
+        .menu-toggle {
+            position: fixed; top: 30px; right: 20px; z-index: 200;
+            width: 45px; height: 45px; border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 50%; color: var(--gold-main); 
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+        }
+
+        .sidebar-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 300;
+            opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .sidebar {
+            position: fixed; top: 0; right: 0; width: 90px; height: 100%; 
+            background: #080808; border-left: 1px solid #222;
+            z-index: 301; display: flex; flex-direction: column; align-items: center; padding-top: 100px;
+            transform: translateX(100%); 
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .sidebar.active { transform: translateX(0); }
+
+        .social-icon {
+            width: 50px; height: 50px; border-radius: 15px; margin-bottom: 25px;
+            background: #111; border: 1px solid #333;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+        }
+        /* Corrected Insta SVG - FIXED */
+        .social-icon.insta svg { width: 26px; height: 26px; fill: #ccc; }
+        .social-icon.wa svg { width: 26px; height: 26px; fill: #25D366; }
+
+        /* --- INTERACTION --- */
+        #touch-zone { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; }
+
+        .float-mantra {
+            position: absolute; font-size: 2.2rem; color: var(--gold-shine);
+            font-weight: 700; pointer-events: none; z-index: 20;
+            text-shadow: 0 2px 10px rgba(0,0,0,1);
+            will-change: transform, opacity;
+            animation: fastFloat 0.9s cubic-bezier(0.215, 0.610, 0.355, 1.000) forwards;
+        }
+        @keyframes fastFloat {
+            0% { opacity: 0; transform: translate3d(-50%, 20px, 0) scale(0.8); }
+            15% { opacity: 1; transform: translate3d(-50%, -20px, 0) scale(1); }
+            100% { opacity: 0; transform: translate3d(-50%, -200px, 0) scale(1.1); }
+        }
+
+        /* --- FLOWERS --- */
+        #flower-container { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index: 90; }
+        .flower {
+            position: absolute; top: -50px; pointer-events: none; z-index: 100;
+            will-change: transform; animation: fall linear forwards;
+            font-size: 20px; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5));
+        }
+        @keyframes fall { to { transform: translate3d(0, 110vh, 0) rotate(360deg); } }
+
+        /* --- MODALS & CERT --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 500;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: 0.3s;
+        }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .modal-box {
+            background: #111; border: 1px solid var(--gold-dim); padding: 35px;
+            border-radius: 20px; width: 85%; max-width: 340px; text-align: center;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+        .modal-title { color: var(--gold-main); font-size: 1.3rem; margin-bottom: 25px; }
+        
+        #cert-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 1000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: 0.5s;
+        }
+        #cert-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        canvas {
+            max-width: 90%; max-height: 80vh; 
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3); border: 2px solid #333;
+        }
+        
+        .cert-actions { margin-top: 25px; display: flex; gap: 20px; }
+        .share-btn {
+            padding: 12px 30px; background: #25D366; color: #fff; border: none;
+            border-radius: 5px; font-weight: bold; cursor: pointer;
+        }
+        .close-cert {
+            padding: 12px 30px; background: #333; color: #fff; border: none;
+            border-radius: 5px; cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+
+    <img id="sig-img" src="https://see.fontimg.com/api/rf5/DOLnW/ZTAyODAyZDM3MWUyNDVjNjg0ZWRmYTRjMjNlOTE3ODUub3Rm/UmlzaGF2IHNpbmdoIA/autography.png?r=fs&h=122&w=1883&fg=D4AF37&bg=050505&s=65" style="display:none;" crossorigin="anonymous">
+
+    <div class="watermark">CEO RISHAV SINGH</div>
+
+    <audio id="bg-music" loop>
+        <source src="https://archive.org/download/OmChanting_201610/Om%20Chanting.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="menu-toggle" onclick="toggleMenu()">ℹ</div>
+    <div class="sidebar-overlay" id="overlay" onclick="closeMenu()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="https://instagram.com/x143e" target="_blank" class="social-icon insta">
+            <svg viewBox="0 0 24 24"><path d="M7.8,2H16.2C19.4,2 22,4.6 22,7.8V16.2A5.8,5.8 0 0,1 16.2,22H7.8C4.6,22 2,19.4 2,16.2V7.8A5.8,5.8 0 0,1 7.8,2M7.6,4A3.6,3.6 0 0,0 4,7.6V16.4C4,18.39 5.61,20 7.6,20H16.4A3.6,3.6 0 0,0 20,16.4V7.6C20,5.61 18.39,4 16.4,4H7.6M17.25,5.5A1.25,1.25 0 0,1 18.5,6.75A1.25,1.25 0 0,1 17.25,8A1.25,1.25 0 0,1 16,6.75A1.25,1.25 0 0,1 17.25,5.5M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z" /></svg>
+        </a>
+        <a href="https://wa.me/919006211363?text=I%20need%20help%20regarding%20app" target="_blank" class="social-icon wa">
+            <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+        </a>
+    </div>
+
+    <div id="screen-home" class="screen">
+        <h1>SADHANA</h1>
+        
+        <div class="input-group">
+            <input type="text" id="mantra-in" placeholder="TYPE MANTRA" autocomplete="off">
+        </div>
+
+        <div class="radio-scroll">
+            <label><input type="radio" name="target" value="11" onchange="toggleCustom(false)"><div class="radio-btn">11</div></label>
+            <label><input type="radio" name="target" value="21" onchange="toggleCustom(false)"><div class="radio-btn">21</div></label>
+            <label><input type="radio" name="target" value="51" onchange="toggleCustom(false)"><div class="radio-btn">51</div></label>
+            <label><input type="radio" name="target" value="108" checked onchange="toggleCustom(false)"><div class="radio-btn">108</div></label>
+            <label><input type="radio" name="target" value="custom" onchange="toggleCustom(true)"><div class="radio-btn custom-btn">Custom</div></label>
+        </div>
+
+        <div class="input-group" id="custom-input-div">
+            <input type="number" id="custom-val" placeholder="Enter Count">
+        </div>
+
+        <button class="btn-start" onclick="startJaap()">BEGIN</button>
+    </div>
+
+    <div id="screen-jaap" class="screen hidden">
+        <div class="top-controls">
+            <button class="icon-btn" onclick="goHome()">✕</button>
+        </div>
+
+        <div class="counter-wrapper">
+            <div class="counter-ring" id="ring"></div>
+            <div class="count-val" id="count">0</div>
+        </div>
+
+        <div class="target-label">TARGET: <span id="target-display">108</span></div>
+        
+        <div class="completion-area" id="finish-area">
+            <div class="completed-text">SADHANA COMPLETED</div>
+            <div id="action-btns" style="display:flex; flex-direction:column; gap:15px; align-items:center;"></div>
+        </div>
+
+        <div id="touch-zone"></div>
+        <div id="flower-container"></div>
+    </div>
+
+    <div id="name-modal" class="modal">
+        <div class="modal-box">
+            <div class="modal-title">Please Enter Your Good Name</div>
+            <div class="input-group" style="width:100%; margin-bottom:25px;">
+                <input type="text" id="cert-name-in" placeholder="Name for Certificate" autocomplete="off">
+            </div>
+            <button class="btn-cert" onclick="submitName()">Generate Certificate</button>
+        </div>
+    </div>
+
+    <div id="cert-overlay">
+        <canvas id="cert-canvas"></canvas>
+        <div class="cert-actions">
+            <button class="share-btn" onclick="shareCert()">Share</button>
+            <button class="close-cert" onclick="closeCert()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const state = { count: 0, target: 108, mantra: "OM", name: "", active: false, flowerInterval: null };
+        const audio = document.getElementById('bg-music');
+        
+        function toggleCustom(show) {
+            const el = document.getElementById('custom-input-div');
+            show ? el.classList.add('show') : el.classList.remove('show');
+        }
+
+        function toggleMenu() { document.getElementById('sidebar').classList.add('active'); document.getElementById('overlay').classList.add('active'); }
+        function closeMenu() { document.getElementById('sidebar').classList.remove('active'); document.getElementById('overlay').classList.remove('active'); }
+
+        function startJaap() {
+            state.mantra = document.getElementById('mantra-in').value.trim() || "OM";
+            
+            const radioVal = document.querySelector('input[name="target"]:checked').value;
+            state.target = radioVal === 'custom' ? parseInt(document.getElementById('custom-val').value) : parseInt(radioVal);
+            if(!state.target) state.target = 108;
+
+            state.count = 0; state.active = true;
+            document.getElementById('count').innerText = "0";
+            document.getElementById('target-display').innerText = state.target;
+            document.getElementById('finish-area').style.opacity = "0";
+            document.getElementById('finish-area').style.pointerEvents = "none";
+            
+            stopFlowerRain();
+
+            audio.pause();
+            if(navigator.vibrate) navigator.vibrate(300);
+
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-jaap').classList.remove('hidden');
+        }
+
+        function goHome() {
+            state.active = false;
+            stopFlowerRain();
+            audio.play().catch(()=>{});
+            document.getElementById('screen-jaap').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+        }
+
+        document.getElementById('touch-zone').addEventListener('pointerdown', (e) => {
+            if(!state.active || state.count >= state.target) return;
+
+            state.count++;
+            document.getElementById('count').innerText = state.count;
+
+            const ring = document.getElementById('ring');
+            ring.classList.remove('pulse'); void ring.offsetWidth; ring.classList.add('pulse');
+
+            if(navigator.vibrate) navigator.vibrate(40);
+            spawnText(e.clientX, e.clientY);
+
+            if(state.count >= state.target) {
+                completeSadhana();
+            }
+        });
+
+        function completeSadhana() {
+            const area = document.getElementById('finish-area');
+            const btns = document.getElementById('action-btns');
+            
+            area.style.opacity = "1";
+            area.style.pointerEvents = "auto";
+            if(navigator.vibrate) navigator.vibrate([100,50,100,50,300]);
+            startContinuousFlowerRain();
+
+            if(state.target >= 108) {
+                btns.innerHTML = `
+                    <button class="btn-cert" onclick="askName()">Claim Certificate</button>
+                    <button class="btn-home" onclick="goHome()">Home</button>
+                `;
+            } else {
+                btns.innerHTML = `<button class="btn-home" onclick="goHome()">Home</button>`;
+            }
+        }
+
+        function spawnText(x, y) {
+            const el = document.createElement('div');
+            el.className = 'float-mantra'; el.innerText = state.mantra;
+            el.style.left = x + 'px'; el.style.top = y + 'px';
+            el.style.transform = 'translate3d(-50%, 0, 0)';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 900);
+        }
+
+        function startContinuousFlowerRain() {
+            stopFlowerRain();
+            const flowers = ['🌸', '🌺', '🌼', '🪷', '🌹'];
+            const container = document.getElementById('flower-container');
+            state.flowerInterval = setInterval(() => {
+                const f = document.createElement('div');
+                f.className = 'flower';
+                f.innerText = flowers[Math.floor(Math.random()*flowers.length)];
+                f.style.left = Math.random() * 100 + '%';
+                f.style.animationDuration = (Math.random() * 2 + 3) + 's'; 
+                f.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                container.appendChild(f);
+                setTimeout(() => f.remove(), 5000);
+            }, 300);
+        }
+
+        function stopFlowerRain() {
+            if(state.flowerInterval) {
+                clearInterval(state.flowerInterval);
+                state.flowerInterval = null;
+            }
+            document.getElementById('flower-container').innerHTML = '';
+        }
+
+        function askName() {
+            document.getElementById('name-modal').classList.add('active');
+        }
+
+        function submitName() {
+            const val = document.getElementById('cert-name-in').value.trim();
+            if(!val) { alert("Please enter your name"); return; }
+            state.name = val;
+            document.getElementById('name-modal').classList.remove('active');
+            generateCert();
+        }
+
+        function generateCert() {
+            const canvas = document.getElementById('cert-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 1080; canvas.height = 1350; 
+            
+            // BG
+            ctx.fillStyle = "#050505";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Border
+            ctx.lineWidth = 20; ctx.strokeStyle = "#D4AF37";
+            ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+            ctx.lineWidth = 5;
+            ctx.strokeRect(60, 60, canvas.width - 120, canvas.height - 120);
+
+            // Watermark
+            ctx.save();
+            ctx.translate(canvas.width/2, canvas.height/2);
+            ctx.rotate(-Math.PI / 6);
+            ctx.font = "bold 150px Cinzel";
+            ctx.fillStyle = "rgba(212, 175, 55, 0.05)";
+            ctx.textAlign = "center";
+            ctx.fillText("SADHANA", 0, 0);
+            ctx.restore();
+
+            // Text
+            ctx.fillStyle = "#D4AF37"; ctx.textAlign = "center";
+            ctx.font = "bold 80px Cinzel"; ctx.fillText("CERTIFICATE", canvas.width/2, 250);
+            ctx.font = "40px Cinzel"; ctx.fillText("OF COMPLETION", canvas.width/2, 320);
+
+            ctx.fillStyle = "#FFF"; ctx.font = "italic 40px Lato";
+            ctx.fillText("This is proudly presented to", canvas.width/2, 450);
+
+            // USER NAME - PLATINUM COLOR
+            ctx.fillStyle = "#E8E8E8"; 
+            ctx.font = "bold 90px Great Vibes"; 
+            ctx.fillText(state.name, canvas.width/2, 580);
+            
+            ctx.fillStyle = "#D4AF37";
+            ctx.fillRect(canvas.width/2 - 300, 600, 600, 3);
+
+            ctx.fillStyle = "#EEE"; ctx.font = "40px Lato";
+            ctx.fillText(`For successfully chanting`, canvas.width/2, 700);
+            
+            ctx.fillStyle = "#FFF8C7"; ctx.font = "bold 50px Cinzel";
+            ctx.fillText(`"${state.mantra}"`, canvas.width/2, 780);
+            
+            ctx.fillStyle = "#EEE"; ctx.font = "40px Lato";
+            ctx.fillText(`${state.target} Times`, canvas.width/2, 860);
+
+            // Signature
+            const bottomY = 1100;
+            ctx.fillStyle = "#D4AF37";
+            ctx.fillRect(canvas.width/2 - 200, bottomY, 400, 3);
+            
+            // DRAW IMAGE SIGNATURE
+            const img = document.getElementById('sig-img');
+            if(img && img.complete) {
+                const w = 400;
+                const h = (img.naturalHeight / img.naturalWidth) * w;
+                ctx.drawImage(img, canvas.width/2 - w/2, bottomY - h - 10, w, h);
+            } else {
+                ctx.font = "60px Great Vibes";
+                ctx.fillStyle = "#FFF";
+                ctx.fillText("Rishav Singh", canvas.width/2, bottomY - 20);
+            }
+            
+            ctx.font = "30px Cinzel"; ctx.fillStyle = "#888";
+            ctx.fillText("AUTHORIZED SIGNATURE", canvas.width/2, bottomY + 50);
+
+            document.getElementById('cert-overlay').classList.add('active');
+        }
+
+        function closeCert() { document.getElementById('cert-overlay').classList.remove('active'); }
+
+        async function shareCert() {
+            const canvas = document.getElementById('cert-canvas');
+            canvas.toBlob(async (blob) => {
+                const file = new File([blob], "Sadhana_Certificate.png", { type: "image/png" });
+                if (navigator.share) {
+                    try { await navigator.share({ files: [file], title: 'My Sadhana Certificate' }); } catch (err) { console.log(err); }
+                } else {
+                    const a = document.createElement('a'); a.href = canvas.toDataURL(); a.download = "Sadhana_Certificate.png"; a.click();
+                }
+            });
+        }
+
+        window.addEventListener('click', () => {
+            if(audio.paused && !state.active) { audio.volume=0.5; audio.play().catch(()=>{}); }
+        }, {once:true});
+    </script>
+</body>
+</html>
